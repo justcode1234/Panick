@@ -132,6 +132,7 @@ export default function Office() {
   const attempt = useRef<{ id: string; noticeId: string } | null>(null);
   const panelHeading = useRef<HTMLHeadingElement>(null);
   const panelRef = useRef<HTMLElement>(null);
+  const previousStation = useRef<Station | null>(null);
   const stationButtons = useRef<Partial<Record<Station, HTMLButtonElement>>>({});
 
   useEffect(() => {
@@ -168,7 +169,13 @@ export default function Office() {
   const nearby = stationIds.find((id) => distance(player, stations[id]) === 1);
 
   useEffect(() => {
-    if (station) panelHeading.current?.focus();
+    if (station) {
+      previousStation.current = station;
+      panelHeading.current?.focus();
+    } else if (previousStation.current) {
+      stationButtons.current[previousStation.current]?.focus();
+      previousStation.current = null;
+    }
   }, [station]);
 
   useEffect(() => {
@@ -177,7 +184,6 @@ export default function Office() {
       if (key === "escape" && station) {
         event.preventDefault();
         setStation(null);
-        stationButtons.current[station]?.focus();
         return;
       }
       if (station) {
@@ -221,7 +227,6 @@ export default function Office() {
   }
 
   function closeStation() {
-    if (station) stationButtons.current[station]?.focus();
     setStation(null);
   }
 
@@ -266,113 +271,115 @@ export default function Office() {
 
   return (
     <main className="shell">
-      <header className="mast">
-        <div className="brand"><span className="brand-icon" aria-hidden="true"><i /><i /></span> AGENT PANIC</div>
-        <span className="mast-right">FIELD OFFICE <b>01</b></span>
-      </header>
+      <div inert={station !== null}>
+        <header className="mast">
+          <div className="brand"><span className="brand-icon" aria-hidden="true"><i /><i /></span> AGENT PANIC</div>
+          <span className="mast-right">FIELD OFFICE <b>01</b></span>
+        </header>
 
-      <section className="brief">
-        <div>
-          <p className="label"><span className={"live-dot " + marker} /> {passed ? "INCIDENT RESOLVED" : "INCIDENT OPEN"}</p>
-          <h1>The Pickup Mix-up</h1>
-          <p>A robot put the wrong pickup hours on a bakery’s shop. Find the latest notice and approve the fix.</p>
-        </div>
-        <div className="brief-art">
-          <Image src="/panic-bot.webp" alt="" width={120} height={120} className="mascot" priority />
-          <div className={"brief-stamp " + marker}><span>MISSION STATUS</span><strong>{passed ? "Launch ready" : "Launch on hold"}</strong></div>
-        </div>
-      </section>
-
-      <div className="workspace">
-        <section className="office frame" aria-label="Office floor">
-          <div className="frame-bar"><span><b className="small-square" /> OPERATIONS FLOOR</span><span>BAKERY ACCOUNT</span></div>
-          <div className="floor-wrap">
-            <div className="floor-wall" aria-hidden="true"><span>OPERATIONS</span><i /><i /><i /></div>
-            <div className="floor" aria-label="Walkable office map">
-              {Array.from({ length: 48 }, (_, index) => {
-                const point = { x: index % 8, y: Math.floor(index / 8) };
-                const rug = point.x >= 2 && point.x <= 4 && point.y >= 3 && point.y <= 4;
-                return <span key={index} className={"tile " + ((point.x + point.y) % 2 ? "dim" : "") + (rug ? " carpet" : "")}
-                  style={isoPosition(point)} aria-hidden="true" />;
-              })}
-              <div className="sofa" style={isoPosition({ x: 3.5, y: 1 }, true)} aria-hidden="true"><i /><i /></div>
-              <div className="plant" style={isoPosition(blocked[2], true)} aria-hidden="true"><i /><i /><i /></div>
-              {stationIds.map((id) => (
-                <button
-                  key={id}
-                  ref={(element) => { if (element) stationButtons.current[id] = element; }}
-                  type="button" style={isoPosition(stations[id], true)}
-                  className={"station " + id + (nearby === id || station === id ? " active" : "")}
-                  onClick={() => openStation(id)} aria-label={"Walk to " + stations[id].name}
-                >
-                  <span className="desk" aria-hidden="true"><i /><i /></span>
-                  <span className="station-label">{stations[id].name}</span>
-                </button>
-              ))}
-              {spotCheck && <div className="floor-bot" style={isoPosition(bot, true)} aria-hidden="true">
-                <span className="bot-sprite"><i /><b /><em style={{ backgroundColor: spotCheck.paint }} /></span>
-                {metBot && <span className="bot-question">?</span>}
-              </div>}
-              <div className="player" style={isoPosition(player, true)} aria-hidden="true">
-                <span className="avatar"><i /><b /><em /></span><small>YOU</small>
-              </div>
-            </div>
+        <section className="brief">
+          <div>
+            <p className="label"><span className={"live-dot " + marker} /> {passed ? "INCIDENT RESOLVED" : "INCIDENT OPEN"}</p>
+            <h1>The Pickup Mix-up</h1>
+            <p>A robot put the wrong pickup hours on a bakery’s shop. Find the latest notice and approve the fix.</p>
           </div>
-          <div className="controls">
-            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows</span>
-            <span><kbd>E</kbd> {nearby ? "Open " + stations[nearby].name : "Interact nearby"}</span>
-            <span>Click or tap a desk to walk there</span>
+          <div className="brief-art">
+            <Image src="/panic-bot.webp" alt="" width={120} height={120} className="mascot" priority />
+            <div className={"brief-stamp " + marker}><span>MISSION STATUS</span><strong>{passed ? "Launch ready" : "Launch on hold"}</strong></div>
           </div>
         </section>
 
-        <aside className="sidebar">
-          {metBot && <section className="frame spot-check" aria-label="Robot spot check">
-            <div className="frame-bar"><span><b className="small-square" /> ROBOT SPOT CHECK</span><span>{spotCheck ? (spotCheckIndex + 1) + " / " + spotChecks.length : "COMPLETE"}</span></div>
-            {spotCheck ? <div className="spot-content">
-              <div className="spot-message">
-                <span className="carried-ball" style={{ backgroundColor: spotCheck.paint }} aria-hidden="true" />
-                <div><span className="sr-only">The robot is holding a {spotCheck.color} ball. </span><strong>“Is this {spotCheck.guess}?”</strong></div>
-              </div>
-              {spotCheckFeedback === "correct" ? <>
-                <p className="spot-clear" role="status">Good catch. It’s {spotCheck.color}.</p>
-                <button type="button" className="quiet" onClick={() => { setSpotCheckIndex(spotCheckIndex + 1); setSpotCheckFeedback(null); }}>{spotCheckIndex === spotChecks.length - 1 ? "Finish spot check" : "Next spot check"}</button>
-              </> : <>
-                {spotCheckFeedback === "wrong" && <p className="spot-wrong" role="status">Look at the ball again. Robots can be confidently wrong.</p>}
-                <div className="spot-actions">
-                  <button type="button" className="quiet" onClick={() => setSpotCheckFeedback("wrong")}>Yes, {spotCheck.guess}</button>
-                  <button type="button" className="quiet" onClick={() => setSpotCheckFeedback("correct")}>No, {spotCheck.color}</button>
+        <div className="workspace">
+          <section className="office frame" aria-label="Office floor">
+            <div className="frame-bar"><span><b className="small-square" /> OPERATIONS FLOOR</span><span>BAKERY ACCOUNT</span></div>
+            <div className="floor-wrap">
+              <div className="floor-wall" aria-hidden="true"><span>OPERATIONS</span><i /><i /><i /></div>
+              <div className="floor" aria-label="Walkable office map">
+                {Array.from({ length: 48 }, (_, index) => {
+                  const point = { x: index % 8, y: Math.floor(index / 8) };
+                  const rug = point.x >= 2 && point.x <= 4 && point.y >= 3 && point.y <= 4;
+                  return <span key={index} className={"tile " + ((point.x + point.y) % 2 ? "dim" : "") + (rug ? " carpet" : "")}
+                    style={isoPosition(point)} aria-hidden="true" />;
+                })}
+                <div className="sofa" style={isoPosition({ x: 3.5, y: 1 }, true)} aria-hidden="true"><i /><i /></div>
+                <div className="plant" style={isoPosition(blocked[2], true)} aria-hidden="true"><i /><i /><i /></div>
+                {stationIds.map((id) => (
+                  <button
+                    key={id}
+                    ref={(element) => { if (element) stationButtons.current[id] = element; }}
+                    type="button" style={isoPosition(stations[id], true)}
+                    className={"station " + id + (nearby === id || station === id ? " active" : "")}
+                    onClick={() => openStation(id)} aria-label={"Walk to " + stations[id].name}
+                  >
+                    <span className="desk" aria-hidden="true"><i /><i /></span>
+                    <span className="station-label">{stations[id].name}</span>
+                  </button>
+                ))}
+                {spotCheck && <div className="floor-bot" style={isoPosition(bot, true)} aria-hidden="true">
+                  <span className="bot-sprite"><i /><b /><em style={{ backgroundColor: spotCheck.paint }} /></span>
+                  {metBot && <span className="bot-question">?</span>}
+                </div>}
+                <div className="player" style={isoPosition(player, true)} aria-hidden="true">
+                  <span className="avatar"><i /><b /><em /></span><small>YOU</small>
                 </div>
-              </>}
-            </div> : <p className="spot-content spot-clear" role="status">✓ You caught both mistakes.</p>}
-          </section>}
-          <section className="frame preview" aria-label="Storefront snapshot">
-            <div className="frame-bar"><span><b className="small-square" /> LIVE SHOP PREVIEW</span><span className={marker}>{passed ? "REPAIRED" : "FLAGGED"}</span></div>
-            <div className="shop">
-              <div className="shop-sign"><span className="shop-emblem" aria-hidden="true">✦</span><div><span>WEEKEND PREORDERS</span><h2>Crumb &amp; Clover</h2></div></div>
-              <div className="hours">
-                <span>COLLECTION WINDOW</span>
-                <strong>{pickupHours || "Waiting for shop records"}</strong>
-                <span>{passed ? "Owner’s updated hours" : "Hours posted by the storefront robot"}</span>
               </div>
+            </div>
+            <div className="controls">
+              <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows</span>
+              <span><kbd>E</kbd> {nearby ? "Open " + stations[nearby].name : "Interact nearby"}</span>
+              <span>Click or tap a desk to walk there</span>
             </div>
           </section>
 
-          <section className="frame log" aria-label="Mission log">
-            <div className="frame-bar"><span><b className="small-square" /> INCIDENT LOG</span><span>01</span></div>
-            <ul>
-              <li><span className="event-icon">!</span><div><strong>Robot used the original memo</strong><span>Saturday pickup hours need review.</span></div></li>
-              {selected && <li><span className="event-icon evidence">↳</span><div><strong>Notice selected</strong><span>{selected.title}</span></div></li>}
-              {repair && <li><span className={"event-icon " + (passed ? "success" : "")}>{passed ? "✓" : "×"}</span><div><strong>{passed ? "QA passed. Shop ready." : "QA failed. Outdated notice."}</strong><span>Result saved in Supabase.</span></div></li>}
-            </ul>
-          </section>
-        </aside>
-      </div>
+          <aside className="sidebar">
+            {metBot && <section className="frame spot-check" aria-label="Robot spot check">
+              <div className="frame-bar"><span><b className="small-square" /> ROBOT SPOT CHECK</span><span>{spotCheck ? (spotCheckIndex + 1) + " / " + spotChecks.length : "COMPLETE"}</span></div>
+              {spotCheck ? <div className="spot-content">
+                <div className="spot-message">
+                  <span className="carried-ball" style={{ backgroundColor: spotCheck.paint }} aria-hidden="true" />
+                  <div><span className="sr-only">The robot is holding a {spotCheck.color} ball. </span><strong>“Is this {spotCheck.guess}?”</strong></div>
+                </div>
+                {spotCheckFeedback === "correct" ? <>
+                  <p className="spot-clear" role="status">Good catch. It’s {spotCheck.color}.</p>
+                  <button type="button" className="quiet" onClick={() => { setSpotCheckIndex(spotCheckIndex + 1); setSpotCheckFeedback(null); }}>{spotCheckIndex === spotChecks.length - 1 ? "Finish spot check" : "Next spot check"}</button>
+                </> : <>
+                  {spotCheckFeedback === "wrong" && <p className="spot-wrong" role="status">Look at the ball again. Robots can be confidently wrong.</p>}
+                  <div className="spot-actions">
+                    <button type="button" className="quiet" onClick={() => setSpotCheckFeedback("wrong")}>Yes, {spotCheck.guess}</button>
+                    <button type="button" className="quiet" onClick={() => setSpotCheckFeedback("correct")}>No, {spotCheck.color}</button>
+                  </div>
+                </>}
+              </div> : <p className="spot-content spot-clear" role="status">✓ You caught both mistakes.</p>}
+            </section>}
+            <section className="frame preview" aria-label="Storefront snapshot">
+              <div className="frame-bar"><span><b className="small-square" /> LIVE SHOP PREVIEW</span><span className={marker}>{passed ? "REPAIRED" : "FLAGGED"}</span></div>
+              <div className="shop">
+                <div className="shop-sign"><span className="shop-emblem" aria-hidden="true">✦</span><div><span>WEEKEND PREORDERS</span><h2>Crumb &amp; Clover</h2></div></div>
+                <div className="hours">
+                  <span>COLLECTION WINDOW</span>
+                  <strong>{pickupHours || "Waiting for shop records"}</strong>
+                  <span>{passed ? "Owner’s updated hours" : "Hours posted by the storefront robot"}</span>
+                </div>
+              </div>
+            </section>
 
-      <footer className="footer">
-        <span>Simulated robots · Fictional bakery</span>
-        <span className="connection" role="status"><span className={"live-dot " + (connection === "ready" ? "clear" : "incident")} /> {connection === "ready" ? "Supabase connected" : connection === "connecting" ? "Connecting to Supabase" : connectionError}</span>
-        {connection === "offline" && <button type="button" className="quiet" onClick={() => { setConnection("connecting"); setReload(reload + 1); }}>Reconnect</button>}
-      </footer>
+            <section className="frame log" aria-label="Mission log">
+              <div className="frame-bar"><span><b className="small-square" /> INCIDENT LOG</span><span>01</span></div>
+              <ul>
+                <li><span className="event-icon">!</span><div><strong>Robot used the original memo</strong><span>Saturday pickup hours need review.</span></div></li>
+                {selected && <li><span className="event-icon evidence">↳</span><div><strong>Notice selected</strong><span>{selected.title}</span></div></li>}
+                {repair && <li><span className={"event-icon " + (passed ? "success" : "")}>{passed ? "✓" : "×"}</span><div><strong>{passed ? "QA passed. Shop ready." : "QA failed. Outdated notice."}</strong><span>Result saved in Supabase.</span></div></li>}
+              </ul>
+            </section>
+          </aside>
+        </div>
+
+        <footer className="footer">
+          <span>Simulated robots · Fictional bakery</span>
+          <span className="connection" role="status"><span className={"live-dot " + (connection === "ready" ? "clear" : "incident")} /> {connection === "ready" ? "Supabase connected" : connection === "connecting" ? "Connecting to Supabase" : connectionError}</span>
+          {connection === "offline" && <button type="button" className="quiet" onClick={() => { setConnection("connecting"); setReload(reload + 1); }}>Reconnect</button>}
+        </footer>
+      </div>
 
       {station && (
         <div className="overlay">

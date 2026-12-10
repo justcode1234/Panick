@@ -75,7 +75,7 @@ button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 4px; }
 }
 .floor::before {
   content: ""; position: absolute; inset: 10px 0 -10px;
-  clip-path: polygon(0 42.857%, 57.143% 0, 100% 57.143%, 42.857% 100%);
+  clip-path: polygon(0 42.857%, 42.857% 0, 100% 57.143%, 57.143% 100%);
   background: linear-gradient(155deg, #21192f 38%, #50416b 75%, #786096);
 }
 .tile {
