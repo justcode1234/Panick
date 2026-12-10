@@ -280,7 +280,7 @@ export default function Office() {
         <section className="brief">
           <div>
             <p className="label"><span className={"live-dot " + marker} /> {passed ? "INCIDENT RESOLVED" : "INCIDENT OPEN"}</p>
-            <h1>The Pickup Mix-up</h1>
+            <h1>The Pickup <span>Mix-up</span></h1>
             <p>A robot put the wrong pickup hours on a bakery’s shop. Find the latest notice and approve the fix.</p>
           </div>
           <div className="brief-art">
