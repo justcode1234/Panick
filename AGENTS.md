@@ -9,7 +9,7 @@
 
 - [x] Import the original game and preserve both Git histories on Panick/main.
 - [x] Preserve the original public bakery URL and booth demo source.
-- [ ] Verify the new office, parallel task states and player-controlled approval in the browser.
+- [x] Verify office navigation, independently queued tasks, and player-controlled correction and approval in a local browser with the hosted Supabase project.
 - [ ] Verify free-text live OpenAI dialogue, structured briefs/design and shop generation.
 - [ ] Verify real OpenAI embeddings and Supabase vector retrieval.
 - [ ] Verify signed Stripe sandbox checkout, exactly-once order and Realtime update.
