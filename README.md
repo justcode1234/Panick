@@ -1,25 +1,24 @@
-# Agent Panic — Builder Day
+# Agent Panic
 
-Walk a blocky isometric office, compare two bakery notices, and repair the pickup hours a simulated storefront robot posted. Supabase stores the notices and each guest’s QA results.
+You are the human orchestrator in a 2.5D office. Interview a Master, fix their broken prompt, assign work, decide what the robots get to know, and review their work before approving a storefront.
 
-## Development
+## Run the game
 
-1. Install dependencies with `npm ci`.
-2. Create a dedicated Supabase project. Apply the SQL in `supabase/migrations` using Supabase migrations or the SQL editor. The migration includes the fictional notices.
-3. In Supabase Authentication, enable anonymous sign-ins.
-4. Copy `.env.example` to `.env.local`. Set the project URL, publishable key, and server-only secret key. Keep the secret key out of Git and client bundles.
-5. Run `npm run dev` and visit http://localhost:3000. Run `npm run typecheck` and `npm run build` to check the project.
+1. Use Node 22 and run `npm ci`.
+2. Configure `.env.local` from `.env.example`. Use a Supabase project with anonymous sign-in and apply the migrations under `supabase/migrations`.
+3. Run `npm run seed -- --records-only` to load the real fictional archive. With an OpenAI project key, run `npm run seed` to add genuine embeddings for the configured model.
+4. Run `npm run dev`. The office is at /, and /bakery opens the original Builder Day game.
 
-For Vercel, import this repository and configure the same three variables in the deployment environment.
+For payments use a dedicated Stripe sandbox and point a signed webhook at `/api/stripe/webhook`. Subscribe to Checkout completion, asynchronous success/failure and expiration. Store its signing secret in `STRIPE_WEBHOOK_SECRET`. Set `APP_BASE_URL` to the deployed origin or the local development origin. Use Stripe’s test card documentation. A return URL alone never completes a mission.
 
-## Play through
+## Play
 
-The office robot walks over for an optional two-question color spot check. Then use the arrow keys or WASD to approach a station and press E, or click a station. At Records, select the original memo and submit it at Quality Check to see QA reject the outdated hours. Then choose the bakery owner update and approve it. Confirm the storefront displays the afternoon collection window and refresh to check the saved result.
+Walk with WASD or arrows, interact with E, inspect with Q, or click a desk to walk there. Start with the Master and record their relevant facts. At Research, review and approve the brief. Try assigning Research and Design in either order. Approve the records you want, then keep or compact them at Memory. Inspect and approve the generated shop, run QA, and inspect the Payment Bot’s quote. If a record or context choice was wrong, fix that source and rerun the stale work.
 
-The game uses a single deterministic scenario. It makes real Supabase Auth and Database calls. The shop preview is a game artifact and contains no payment flow.
+The project includes three shared-engine scenario definitions: First Sale, Flower Power and Catalogue Chaos. Later levels are marked planned. The original bakery tutorial is a separate earlier implementation. Without provider credentials, workshop mode uses clearly labeled authored owner replies, unranked real Supabase archive records, and manual storefront previews. Live OpenAI and a signed Stripe sandbox confirmation are the full mission acceptance gates.
 
-## Artwork
+## Verification
 
-The interface, isometric tiles, furniture, and sprites are drawn in CSS. The illustrated mascot in `public/panic-bot.webp` was created with built-in ImageGen and compressed for the browser.
+Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`. Exercise both a clean path and a repaired path with two guests before release. The database scopes reads by guest, runs by mission, and uses revision checks for writes. Stripe order updates require a verified webhook and write once per attempt.
 
-> Use case: illustration-story. Asset for the header of Agent Panic, an original browser game. A single expressive, small office robot clutching a crooked bakery pickup memo, caught in a funny 'uh-oh' moment. Rounded, squarish butter-yellow shell with a little antenna, bright mint face display with concerned oval eyes, short expressive arms, dark navy outlines and inked shadows. Compact three-quarter view, bold readable silhouette and hand-painted cel shading with polished vintage video game box-art character design. The memo has a few anonymous dark squiggles and a tiny red stamp. Add one tiny coral spark to communicate panic. Center the character, show both feet, and leave generous clear margin so it can render well at 140 by 140 px. Genuine transparent background. One character only. No words, letters, scenery, or watermark.
+The office artwork uses procedural Phaser drawings. The illustrated robot is the original ImageGen mascot from the Builder Day prototype.

@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "tsx --test tests/*.test.ts",
+    "seed": "tsx scripts/seed-archive.ts"
   },
   "engines": {
     "node": "22.x"
@@ -14,13 +17,21 @@
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",
     "next": "16.5.1",
+    "openai": "7.72.0",
+    "phaser": "3.90.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "stripe": "23.3.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@next/env": "16.5.1",
     "@types/node": "22.20.8",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.1",
+    "tsx": "4.23.15",
     "typescript": "5.9.3"
   }
 }

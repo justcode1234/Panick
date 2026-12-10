@@ -1,23 +1,16 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# Agent Panic
 
-## This is NOT the Next.js you know
+- The human player assigns, corrects, approves, and delivers. The Master is the business owner.
+- Keep the isometric Phaser world separate from accessible React workstations. Keep source facts, game rules, and credentials on the server.
+- Workers can be wrong by design. Label workshop practice, actual OpenAI activity, Supabase records, and Stripe sandbox status accurately.
+- Preserve previous game history, the published bakery demo, and additive Supabase migrations. Develop on main and commit at verified milestones.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+## Release checklist
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
-
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->
-
-## Agent Panic
-
-- Keep the repair verdict server-owned and scope guest history with Supabase RLS.
-- Use fictional notices, visibly label simulated robots, and keep credentials in local or deployed environment variables.
-- Before deployment, check both repair outcomes and refresh behavior. Run type checking and the production build.
+- [x] Import the original game and preserve both Git histories on Panick/main.
+- [x] Preserve the original public bakery URL and booth demo source.
+- [ ] Verify the new office, parallel task states and player-controlled approval in the browser.
+- [ ] Verify free-text live OpenAI dialogue, structured briefs/design and shop generation.
+- [ ] Verify real OpenAI embeddings and Supabase vector retrieval.
+- [ ] Verify signed Stripe sandbox checkout, exactly-once order and Realtime update.
+- [ ] Test refresh, stale requests, guest isolation and the complete deployed shift.

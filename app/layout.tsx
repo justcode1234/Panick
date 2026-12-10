@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./game.css";
+import "./orchestrator/agency.css";
 
 export const metadata: Metadata = {
-  title: "Agent Panic | The Pickup Mix-up",
-  description: "A robot made a mess of a bakery storefront. Walk the office, find the right evidence, and approve the repair.",
+  title: "Agent Panic | Lead the robots",
+  description: "You are the human orchestrator. Fix broken prompts, lead panicking robots and ship a storefront in this isometric browser game.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

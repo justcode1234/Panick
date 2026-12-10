@@ -1,5 +1,2 @@
-import Office from "./office";
-
-export default function Home() {
-  return <Office />;
-}
+import Agency from "./orchestrator/agency";
+export default function Home() { return <Agency />; }
