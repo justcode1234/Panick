@@ -1,6 +1,6 @@
 # Agent Panic — Builder Day
 
-Walk a small office, compare two bakery notices, and repair the pickup hours a simulated storefront robot posted. Supabase stores the notices and each guest’s QA results.
+Walk a blocky isometric office, compare two bakery notices, and repair the pickup hours a simulated storefront robot posted. Supabase stores the notices and each guest’s QA results.
 
 ## Development
 
@@ -14,6 +14,6 @@ For Vercel, import this repository and configure the same three variables in the
 
 ## Play through
 
-Use the arrow keys or WASD to approach a station and press E, or click a station. At Records, select the original memo and submit it at Quality Check to see QA reject the outdated hours. Then choose the bakery owner update and approve it. Confirm the storefront displays the afternoon collection window and refresh to check the saved result.
+The office robot walks over for an optional two-question color spot check. Then use the arrow keys or WASD to approach a station and press E, or click a station. At Records, select the original memo and submit it at Quality Check to see QA reject the outdated hours. Then choose the bakery owner update and approve it. Confirm the storefront displays the afternoon collection window and refresh to check the saved result.
 
 The game uses a single deterministic scenario. It makes real Supabase Auth and Database calls. The shop preview is a game artifact and contains no payment flow.

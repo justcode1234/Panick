@@ -1,10 +1,16 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { createGameClient, isConfigured, noticeFields, repairFields, type Notice, type Repair } from "../lib/supabase";
 
 type Point = { x: number; y: number };
 type Station = "records" | "terminal" | "qa";
+
+const spotChecks = [
+  { color: "red", guess: "purple", paint: "#fb6458" },
+  { color: "blue", guess: "green", paint: "#62a0ff" },
+] as const;
 
 const stations = {
   records: { name: "Records", x: 1, y: 1 },
@@ -14,6 +20,8 @@ const stations = {
 
 const stationIds = Object.keys(stations) as Station[];
 const start = { x: 3, y: 3 };
+const botStart = { x: 0, y: 0 };
+const steps = [{ x: 0, y: 1 }, { x: 1, y: 0 }, { x: 0, y: -1 }, { x: -1, y: 0 }];
 const blocked = [{ x: 3, y: 1 }, { x: 4, y: 1 }, { x: 1, y: 4 }];
 const directions: Record<string, Point> = {
   arrowup: { x: 0, y: -1 }, w: { x: 0, y: -1 },
@@ -52,14 +60,41 @@ function distance(a: Point, b: Point) {
   return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 }
 
-function gridPosition(point: Point) {
-  return { gridColumn: point.x + 1, gridRow: point.y + 1 };
+function isoPosition(point: Point, sortable = false) {
+  return {
+    left: ((point.x - point.y + 6) / 14 * 100) + "%",
+    top: ((point.x + point.y + 1) / 14 * 100) + "%",
+    zIndex: sortable ? 20 + Math.round((point.x + point.y) * 4) : undefined,
+  };
 }
 
 function canStand(point: Point) {
   return point.x >= 0 && point.x < 8 && point.y >= 0 && point.y < 6 &&
     !blocked.some((fixture) => distance(point, fixture) === 0) &&
     !stationIds.some((id) => distance(point, stations[id]) === 0);
+}
+
+function nextBotStep(from: Point, player: Point) {
+  if (distance(from, player) <= 1) return null;
+  const queue: { point: Point; first: Point }[] = [];
+  const seen = new Set([from.x + "," + from.y]);
+  let point = from;
+  let first: Point | undefined;
+  while (true) {
+    for (const step of steps) {
+      const next = { x: point.x + step.x, y: point.y + step.y };
+      const key = next.x + "," + next.y;
+      if (!canStand(next) || distance(next, player) === 0 || seen.has(key)) continue;
+      const firstMove = first || next;
+      if (distance(next, player) === 1) return firstMove;
+      seen.add(key);
+      queue.push({ point: next, first: firstMove });
+    }
+    const queued = queue.shift();
+    if (!queued) return null;
+    point = queued.point;
+    first = queued.first;
+  }
 }
 
 function dateLabel(value: string) {
@@ -70,6 +105,21 @@ function dateLabel(value: string) {
 
 export default function Office() {
   const [player, setPlayer] = useState(start);
+  const [bot, setBot] = useState(botStart);
+  const [metBot, setMetBot] = useState(false);
+  const [spotCheckIndex, setSpotCheckIndex] = useState(0);
+  const [spotCheckFeedback, setSpotCheckFeedback] = useState<"correct" | "wrong" | null>(null);
+  const spotCheck = spotChecks[spotCheckIndex];
+
+  useEffect(() => {
+    if (metBot) return;
+    const next = nextBotStep(bot, player);
+    const timer = window.setTimeout(() => {
+      if (next) setBot(next);
+      else setMetBot(true);
+    }, 220);
+    return () => window.clearTimeout(timer);
+  }, [bot, player, metBot]);
   const [station, setStation] = useState<Station | null>(null);
   const [notices, setNotices] = useState<Notice[]>([]);
   const [selected, setSelected] = useState<Notice | null>(null);
@@ -227,7 +277,10 @@ export default function Office() {
           <h1>The Pickup Mix-up</h1>
           <p>A robot put the wrong pickup hours on a bakery’s shop. Find the latest notice and approve the fix.</p>
         </div>
-        <div className={"brief-stamp " + marker}><span>MISSION STATUS</span><strong>{passed ? "Launch ready" : "Launch on hold"}</strong></div>
+        <div className="brief-art">
+          <Image src="/panic-bot.webp" alt="" width={120} height={120} className="mascot" priority />
+          <div className={"brief-stamp " + marker}><span>MISSION STATUS</span><strong>{passed ? "Launch ready" : "Launch on hold"}</strong></div>
+        </div>
       </section>
 
       <div className="workspace">
@@ -238,16 +291,17 @@ export default function Office() {
             <div className="floor" aria-label="Walkable office map">
               {Array.from({ length: 48 }, (_, index) => {
                 const point = { x: index % 8, y: Math.floor(index / 8) };
-                return <span key={index} className={"tile " + ((point.x + point.y) % 2 ? "dim" : "")} style={gridPosition(point)} aria-hidden="true" />;
+                const rug = point.x >= 2 && point.x <= 4 && point.y >= 3 && point.y <= 4;
+                return <span key={index} className={"tile " + ((point.x + point.y) % 2 ? "dim" : "") + (rug ? " carpet" : "")}
+                  style={isoPosition(point)} aria-hidden="true" />;
               })}
-              <div className="sofa" style={{ gridColumn: "4 / span 2", gridRow: 2 }} aria-hidden="true"><i /><i /></div>
-              <div className="plant" style={gridPosition(blocked[2])} aria-hidden="true"><i /><i /><i /></div>
-              <div className="rug" style={{ gridColumn: "3 / span 3", gridRow: "4 / span 2" }} aria-hidden="true" />
+              <div className="sofa" style={isoPosition({ x: 3.5, y: 1 }, true)} aria-hidden="true"><i /><i /></div>
+              <div className="plant" style={isoPosition(blocked[2], true)} aria-hidden="true"><i /><i /><i /></div>
               {stationIds.map((id) => (
                 <button
                   key={id}
                   ref={(element) => { if (element) stationButtons.current[id] = element; }}
-                  type="button" style={gridPosition(stations[id])}
+                  type="button" style={isoPosition(stations[id], true)}
                   className={"station " + id + (nearby === id || station === id ? " active" : "")}
                   onClick={() => openStation(id)} aria-label={"Walk to " + stations[id].name}
                 >
@@ -255,7 +309,11 @@ export default function Office() {
                   <span className="station-label">{stations[id].name}</span>
                 </button>
               ))}
-              <div className="player" style={{ left: ((player.x + 0.5) / 8 * 100) + "%", top: ((player.y + 0.5) / 6 * 100) + "%" }} aria-hidden="true">
+              {spotCheck && <div className="floor-bot" style={isoPosition(bot, true)} aria-hidden="true">
+                <span className="bot-sprite"><i /><b /><em style={{ backgroundColor: spotCheck.paint }} /></span>
+                {metBot && <span className="bot-question">?</span>}
+              </div>}
+              <div className="player" style={isoPosition(player, true)} aria-hidden="true">
                 <span className="avatar"><i /><b /><em /></span><small>YOU</small>
               </div>
             </div>
@@ -268,6 +326,25 @@ export default function Office() {
         </section>
 
         <aside className="sidebar">
+          {metBot && <section className="frame spot-check" aria-label="Robot spot check">
+            <div className="frame-bar"><span><b className="small-square" /> ROBOT SPOT CHECK</span><span>{spotCheck ? (spotCheckIndex + 1) + " / " + spotChecks.length : "COMPLETE"}</span></div>
+            {spotCheck ? <div className="spot-content">
+              <div className="spot-message">
+                <span className="carried-ball" style={{ backgroundColor: spotCheck.paint }} aria-hidden="true" />
+                <div><span className="sr-only">The robot is holding a {spotCheck.color} ball. </span><strong>“Is this {spotCheck.guess}?”</strong></div>
+              </div>
+              {spotCheckFeedback === "correct" ? <>
+                <p className="spot-clear" role="status">Good catch. It’s {spotCheck.color}.</p>
+                <button type="button" className="quiet" onClick={() => { setSpotCheckIndex(spotCheckIndex + 1); setSpotCheckFeedback(null); }}>{spotCheckIndex === spotChecks.length - 1 ? "Finish spot check" : "Next spot check"}</button>
+              </> : <>
+                {spotCheckFeedback === "wrong" && <p className="spot-wrong" role="status">Look at the ball again. Robots can be confidently wrong.</p>}
+                <div className="spot-actions">
+                  <button type="button" className="quiet" onClick={() => setSpotCheckFeedback("wrong")}>Yes, {spotCheck.guess}</button>
+                  <button type="button" className="quiet" onClick={() => setSpotCheckFeedback("correct")}>No, {spotCheck.color}</button>
+                </div>
+              </>}
+            </div> : <p className="spot-content spot-clear" role="status">✓ You caught both mistakes.</p>}
+          </section>}
           <section className="frame preview" aria-label="Storefront snapshot">
             <div className="frame-bar"><span><b className="small-square" /> LIVE SHOP PREVIEW</span><span className={marker}>{passed ? "REPAIRED" : "FLAGGED"}</span></div>
             <div className="shop">
